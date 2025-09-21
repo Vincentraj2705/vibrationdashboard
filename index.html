@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Vibration Monitoring Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1><i class="fas fa-chart-line"></i> Vibration Monitoring Dashboard</h1>
+            <div class="header-controls">
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Sidebar -->
+            <aside class="dashboard-sidebar">
+                <div class="upload-section">
+                    <h3><i class="fas fa-upload"></i> Upload Data</h3>
+                    <div class="file-upload-container">
+                        <input type="file" id="fileInput" accept=".csv" style="display: none;">
+                        <label for="fileInput" class="file-upload-label">
+                            <i class="fas fa-file-csv"></i>
+                            <span>Choose CSV File</span>
+                            <small>X, Y, Z columns expected</small>
+                        </label>
+                        <div class="file-info" id="fileInfo" style="display: none;">
+                            <span class="file-name" id="fileName"></span>
+                            <span class="file-size" id="fileSize"></span>
+                        </div>
+                    </div>
+                    
+                    <button class="run-button" id="runButton" disabled>
+                        <i class="fas fa-play"></i> Run Analysis
+                    </button>
+                </div>
+
+                <div class="controls-section" id="controlsSection" style="display: none;">
+                    <h3><i class="fas fa-sliders-h"></i> Controls</h3>
+                    
+                    <div class="control-group">
+                        <label>Playback Speed</label>
+                        <select id="speedControl">
+                            <option value="0.5">0.5x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="2">2x</option>
+                            <option value="3">3x</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Time Range</label>
+                        <div class="time-controls">
+                            <input type="range" id="timeSlider" min="0" max="100" value="0">
+                            <div class="time-display">
+                                <span id="currentTime">0.0s</span> / <span id="totalTime">0.0s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="playback-controls">
+                        <button class="control-btn" id="playPauseBtn">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="control-btn" id="stopBtn">
+                            <i class="fas fa-stop"></i>
+                        </button>
+                        <button class="control-btn" id="resetBtn">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="thresholds-section" id="thresholdsSection" style="display: none;">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Thresholds</h3>
+                    
+                    <div class="threshold-group">
+                        <label>X-Axis</label>
+                        <div class="threshold-inputs">
+                            <input type="number" id="xGreen" value="5" placeholder="Green" step="0.1">
+                            <input type="number" id="xYellow" value="8" placeholder="Yellow" step="0.1">
+                            <input type="number" id="xRed" value="12" placeholder="Red" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="threshold-group">
+                        <label>Y-Axis</label>
+                        <div class="threshold-inputs">
+                            <input type="number" id="yGreen" value="6" placeholder="Green" step="0.1">
+                            <input type="number" id="yYellow" value="7" placeholder="Yellow" step="0.1">
+                            <input type="number" id="yRed" value="10" placeholder="Red" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="threshold-group">
+                        <label>Z-Axis</label>
+                        <div class="threshold-inputs">
+                            <input type="number" id="zGreen" value="15" placeholder="Green" step="0.1">
+                            <input type="number" id="zYellow" value="18" placeholder="Yellow" step="0.1">
+                            <input type="number" id="zRed" value="25" placeholder="Red" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="threshold-group">
+                        <label>Resultant</label>
+                        <div class="threshold-inputs">
+                            <input type="number" id="rGreen" value="12" placeholder="Green" step="0.1">
+                            <input type="number" id="rYellow" value="16" placeholder="Yellow" step="0.1">
+                            <input type="number" id="rRed" value="25" placeholder="Red" step="0.1">
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="dashboard-content">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-content">
+                        <i class="fas fa-chart-line welcome-icon"></i>
+                        <h2>Welcome to Vibration Dashboard</h2>
+                        <p>Upload a CSV file with X, Y, Z vibration data to get started</p>
+                        <div class="feature-list">
+                            <div class="feature-item">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Real-time Gauge Monitoring</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-wave-square"></i>
+                                <span>FFT Frequency Analysis</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-chart-area"></i>
+                                <span>Time Series Visualization</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-play-circle"></i>
+                                <span>Interactive Timeline Playback</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Tabs -->
+                <div class="dashboard-tabs" id="dashboardTabs" style="display: none;">
+                    <div class="tab-header">
+                        <button class="tab-btn active" data-tab="dials">
+                            <i class="fas fa-tachometer-alt"></i> Live Dials
+                        </button>
+                        <button class="tab-btn" data-tab="fft">
+                            <i class="fas fa-wave-square"></i> FFT Analysis
+                        </button>
+                        <button class="tab-btn" data-tab="timeline">
+                            <i class="fas fa-chart-area"></i> Time Graph
+                        </button>
+                    </div>
+
+                    <!-- Tab Content: Live Dials -->
+                    <div class="tab-content active" id="dials-tab">
+                        <h2>Live Vibration Dials</h2>
+                        <div class="gauges-container">
+                            <div class="gauge-item">
+                                <div class="gauge-chart" id="gaugeX"></div>
+                                <div class="gauge-info">
+                                    <h4>X-Axis</h4>
+                                    <span class="gauge-value" id="valueX">0.0</span>
+                                </div>
+                            </div>
+                            <div class="gauge-item">
+                                <div class="gauge-chart" id="gaugeY"></div>
+                                <div class="gauge-info">
+                                    <h4>Y-Axis</h4>
+                                    <span class="gauge-value" id="valueY">0.0</span>
+                                </div>
+                            </div>
+                            <div class="gauge-item">
+                                <div class="gauge-chart" id="gaugeZ"></div>
+                                <div class="gauge-info">
+                                    <h4>Z-Axis</h4>
+                                    <span class="gauge-value" id="valueZ">0.0</span>
+                                </div>
+                            </div>
+                            <div class="gauge-item">
+                                <div class="gauge-chart" id="gaugeR"></div>
+                                <div class="gauge-info">
+                                    <h4>Resultant</h4>
+                                    <span class="gauge-value" id="valueR">0.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: FFT Analysis -->
+                    <div class="tab-content" id="fft-tab">
+                        <h2>FFT Frequency Spectrum</h2>
+                        
+                        <!-- FFT Mode Toggle -->
+                        <div class="fft-controls">
+                            <div class="toggle-container">
+                                <label class="toggle-label">
+                                    <input type="radio" name="fftMode" value="live" checked>
+                                    <span class="toggle-option">Live FFT</span>
+                                </label>
+                                <label class="toggle-label">
+                                    <input type="radio" name="fftMode" value="complete">
+                                    <span class="toggle-option">Complete FFT</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- FFT Charts Container -->
+                        <div class="fft-charts-container">
+                            <div class="fft-chart-item">
+                                <h4>X-Axis FFT</h4>
+                                <div class="chart" id="fftX"></div>
+                            </div>
+                            <div class="fft-chart-item">
+                                <h4>Y-Axis FFT</h4>
+                                <div class="chart" id="fftY"></div>
+                            </div>
+                            <div class="fft-chart-item">
+                                <h4>Z-Axis FFT</h4>
+                                <div class="chart" id="fftZ"></div>
+                            </div>
+                            <div class="fft-chart-item">
+                                <h4>Resultant FFT</h4>
+                                <div class="chart" id="fftR"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Time Graph -->
+                    <div class="tab-content" id="timeline-tab">
+                        <h2>Vibration Over Time</h2>
+                        <div class="timeline-container">
+                            <div class="chart full-width" id="timelineChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Processing vibration data...</p>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
